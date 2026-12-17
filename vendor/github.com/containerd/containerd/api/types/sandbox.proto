@@ -20,6 +20,7 @@ package containerd.types;
 
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
+import "types/mount.proto";
 
 option go_package = "github.com/containerd/containerd/api/types;types";
 
@@ -40,6 +41,7 @@ message SandboxRestoreContainer {
   string name = 1;
   google.protobuf.Any config = 2;
   string image_ref = 3;
+  repeated containerd.types.Mount image_mounts = 4;
 }
 
 // Capabilities apply to the selected runtime and its options, not all handlers

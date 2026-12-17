@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"maps"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/containerd/containerd/api/types"
@@ -128,7 +129,7 @@ func WithPrepareRestore(options PrepareRestoreOptions) CreateOpt {
 			if container.ID != "" {
 				return fmt.Errorf("restore preparation includes an allocated container ID for %q: %w", container.Name, errdefs.ErrInvalidArgument)
 			}
-			containers[i] = PodRestoreContainer{Name: container.Name, Config: cloneAny(container.Config), ImageRef: container.ImageRef}
+			containers[i] = PodRestoreContainer{Name: container.Name, Config: cloneAny(container.Config), ImageRef: container.ImageRef, ImageMounts: cloneMounts(container.ImageMounts)}
 		}
 		copied.Containers = containers
 		co.PrepareRestore = &copied
@@ -147,6 +148,18 @@ func cloneAny(value typeurl.Any) typeurl.Any {
 	return proto.Clone(encoded).(*anypb.Any)
 }
 
+func cloneMounts(mounts []mount.Mount) []mount.Mount {
+	if mounts == nil {
+		return nil
+	}
+	cloned := make([]mount.Mount, len(mounts))
+	for i, m := range mounts {
+		cloned[i] = m
+		cloned[i].Options = slices.Clone(m.Options)
+	}
+	return cloned
+}
+
 func (o *PrepareRestoreOptions) ToProto() *types.SandboxPrepareRestoreOptions {
 	if o == nil {
 		return nil
@@ -157,9 +170,13 @@ func (o *PrepareRestoreOptions) ToProto() *types.SandboxPrepareRestoreOptions {
 		RuntimeHandler: o.RuntimeHandler,
 	}
 	for _, container := range o.Containers {
-		result.Containers = append(result.Containers, &types.SandboxRestoreContainer{
+		restored := &types.SandboxRestoreContainer{
 			Name: container.Name, Config: typeurl.MarshalProto(cloneAny(container.Config)), ImageRef: container.ImageRef,
-		})
+		}
+		if len(container.ImageMounts) > 0 {
+			restored.ImageMounts = mount.ToProto(cloneMounts(container.ImageMounts))
+		}
+		result.Containers = append(result.Containers, restored)
 	}
 	return result
 }
@@ -174,7 +191,11 @@ func PrepareRestoreFromProto(options *types.SandboxPrepareRestoreOptions) Prepar
 		RuntimeHandler: options.GetRuntimeHandler(),
 	}
 	for _, container := range options.GetContainers() {
-		result.Containers = append(result.Containers, PodRestoreContainer{Name: container.GetName(), Config: cloneAny(container.GetConfig()), ImageRef: container.GetImageRef()})
+		restored := PodRestoreContainer{Name: container.GetName(), Config: cloneAny(container.GetConfig()), ImageRef: container.GetImageRef()}
+		if len(container.GetImageMounts()) > 0 {
+			restored.ImageMounts = cloneMounts(mount.FromProto(container.GetImageMounts()))
+		}
+		result.Containers = append(result.Containers, restored)
 	}
 	return result
 }
@@ -255,6 +276,10 @@ type PodRestoreContainer struct {
 	Config typeurl.Any
 	// ImageRef is the immutable destination image identity, not its configured tag.
 	ImageRef string
+	// ImageMounts are read-only mounts of the ImageRef root filesystem in the
+	// runtime snapshotter. CRI sets them only for a native sandbox restore and
+	// retains them with the sandbox lease.
+	ImageMounts []mount.Mount
 }
 
 // PodRestoreOptions contains the data needed by a controller implementation to

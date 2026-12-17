@@ -27734,6 +27734,7 @@ file: {
   package: "containerd.types"
   dependency: "google/protobuf/any.proto"
   dependency: "google/protobuf/timestamp.proto"
+  dependency: "types/mount.proto"
   message_type: {
     name: "SandboxPrepareRestoreOptions"
     field: {
@@ -27825,6 +27826,14 @@ file: {
       label: LABEL_OPTIONAL
       type: TYPE_STRING
       json_name: "imageRef"
+    }
+    field: {
+      name: "image_mounts"
+      number: 4
+      label: LABEL_REPEATED
+      type: TYPE_MESSAGE
+      type_name: ".containerd.types.Mount"
+      json_name: "imageMounts"
     }
   }
   message_type: {
@@ -28111,7 +28120,7 @@ file: {
     location: {
       span: 16
       span: 0
-      span: 118
+      span: 120
       span: 1
     }
     location: {
@@ -28142,24 +28151,31 @@ file: {
       span: 41
     }
     location: {
+      path: 3
+      path: 2
+      span: 22
+      span: 0
+      span: 27
+    }
+    location: {
       path: 8
-      span: 23
+      span: 24
       span: 0
       span: 71
     }
     location: {
       path: 8
       path: 11
-      span: 23
+      span: 24
       span: 0
       span: 71
     }
     location: {
       path: 4
       path: 0
-      span: 27
+      span: 28
       span: 0
-      span: 35
+      span: 36
       span: 1
       leading_comments: " SandboxPrepareRestoreOptions contains the runtime-independent information\n needed to prepare a sandbox before StartSandbox during a restore.\n"
     }
@@ -28167,7 +28183,7 @@ file: {
       path: 4
       path: 0
       path: 1
-      span: 27
+      span: 28
       span: 8
       span: 36
     }
@@ -28176,7 +28192,7 @@ file: {
       path: 0
       path: 2
       path: 0
-      span: 28
+      span: 29
       span: 2
       span: 29
     }
@@ -28186,7 +28202,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 28
+      span: 29
       span: 2
       span: 8
     }
@@ -28196,7 +28212,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 28
+      span: 29
       span: 9
       span: 24
     }
@@ -28206,7 +28222,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 28
+      span: 29
       span: 27
       span: 28
     }
@@ -28215,7 +28231,7 @@ file: {
       path: 0
       path: 2
       path: 1
-      span: 29
+      span: 30
       span: 2
       span: 34
     }
@@ -28225,7 +28241,7 @@ file: {
       path: 2
       path: 1
       path: 6
-      span: 29
+      span: 30
       span: 2
       span: 21
     }
@@ -28235,7 +28251,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 29
+      span: 30
       span: 22
       span: 29
     }
@@ -28245,7 +28261,7 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 29
+      span: 30
       span: 32
       span: 33
     }
@@ -28254,7 +28270,7 @@ file: {
       path: 0
       path: 2
       path: 2
-      span: 31
+      span: 32
       span: 2
       span: 26
       leading_comments: " Identifies the restore before the destination sandbox or shim exists.\n"
@@ -28265,7 +28281,7 @@ file: {
       path: 2
       path: 2
       path: 5
-      span: 31
+      span: 32
       span: 2
       span: 8
     }
@@ -28275,7 +28291,7 @@ file: {
       path: 2
       path: 2
       path: 1
-      span: 31
+      span: 32
       span: 9
       span: 21
     }
@@ -28285,7 +28301,7 @@ file: {
       path: 2
       path: 2
       path: 3
-      span: 31
+      span: 32
       span: 24
       span: 25
     }
@@ -28294,7 +28310,7 @@ file: {
       path: 0
       path: 2
       path: 3
-      span: 32
+      span: 33
       span: 2
       span: 41
     }
@@ -28304,7 +28320,7 @@ file: {
       path: 2
       path: 3
       path: 6
-      span: 32
+      span: 33
       span: 2
       span: 21
     }
@@ -28314,7 +28330,7 @@ file: {
       path: 2
       path: 3
       path: 1
-      span: 32
+      span: 33
       span: 22
       span: 36
     }
@@ -28324,7 +28340,7 @@ file: {
       path: 2
       path: 3
       path: 3
-      span: 32
+      span: 33
       span: 39
       span: 40
     }
@@ -28333,7 +28349,7 @@ file: {
       path: 0
       path: 2
       path: 4
-      span: 33
+      span: 34
       span: 2
       span: 50
     }
@@ -28343,7 +28359,7 @@ file: {
       path: 2
       path: 4
       path: 4
-      span: 33
+      span: 34
       span: 2
       span: 10
     }
@@ -28353,7 +28369,7 @@ file: {
       path: 2
       path: 4
       path: 6
-      span: 33
+      span: 34
       span: 11
       span: 34
     }
@@ -28363,7 +28379,7 @@ file: {
       path: 2
       path: 4
       path: 1
-      span: 33
+      span: 34
       span: 35
       span: 45
     }
@@ -28373,7 +28389,7 @@ file: {
       path: 2
       path: 4
       path: 3
-      span: 33
+      span: 34
       span: 48
       span: 49
     }
@@ -28382,7 +28398,7 @@ file: {
       path: 0
       path: 2
       path: 5
-      span: 34
+      span: 35
       span: 2
       span: 29
     }
@@ -28392,7 +28408,7 @@ file: {
       path: 2
       path: 5
       path: 5
-      span: 34
+      span: 35
       span: 2
       span: 8
     }
@@ -28402,7 +28418,7 @@ file: {
       path: 2
       path: 5
       path: 1
-      span: 34
+      span: 35
       span: 9
       span: 24
     }
@@ -28412,16 +28428,16 @@ file: {
       path: 2
       path: 5
       path: 3
-      span: 34
+      span: 35
       span: 27
       span: 28
     }
     location: {
       path: 4
       path: 1
-      span: 38
+      span: 39
       span: 0
-      span: 42
+      span: 44
       span: 1
       leading_comments: " Destination configuration is known before container IDs are allocated.\n"
     }
@@ -28429,7 +28445,7 @@ file: {
       path: 4
       path: 1
       path: 1
-      span: 38
+      span: 39
       span: 8
       span: 31
     }
@@ -28438,7 +28454,7 @@ file: {
       path: 1
       path: 2
       path: 0
-      span: 39
+      span: 40
       span: 2
       span: 18
     }
@@ -28448,7 +28464,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 39
+      span: 40
       span: 2
       span: 8
     }
@@ -28458,7 +28474,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 39
+      span: 40
       span: 9
       span: 13
     }
@@ -28468,7 +28484,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 39
+      span: 40
       span: 16
       span: 17
     }
@@ -28477,7 +28493,7 @@ file: {
       path: 1
       path: 2
       path: 1
-      span: 40
+      span: 41
       span: 2
       span: 33
     }
@@ -28487,7 +28503,7 @@ file: {
       path: 2
       path: 1
       path: 6
-      span: 40
+      span: 41
       span: 2
       span: 21
     }
@@ -28497,7 +28513,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 40
+      span: 41
       span: 22
       span: 28
     }
@@ -28507,7 +28523,7 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 40
+      span: 41
       span: 31
       span: 32
     }
@@ -28516,7 +28532,7 @@ file: {
       path: 1
       path: 2
       path: 2
-      span: 41
+      span: 42
       span: 2
       span: 23
     }
@@ -28526,7 +28542,7 @@ file: {
       path: 2
       path: 2
       path: 5
-      span: 41
+      span: 42
       span: 2
       span: 8
     }
@@ -28536,7 +28552,7 @@ file: {
       path: 2
       path: 2
       path: 1
-      span: 41
+      span: 42
       span: 9
       span: 18
     }
@@ -28546,16 +28562,65 @@ file: {
       path: 2
       path: 2
       path: 3
-      span: 41
+      span: 42
       span: 21
       span: 22
     }
     location: {
       path: 4
+      path: 1
       path: 2
+      path: 3
+      span: 43
+      span: 2
+      span: 51
+    }
+    location: {
+      path: 4
+      path: 1
+      path: 2
+      path: 3
+      path: 4
+      span: 43
+      span: 2
+      span: 10
+    }
+    location: {
+      path: 4
+      path: 1
+      path: 2
+      path: 3
+      path: 6
+      span: 43
+      span: 11
+      span: 33
+    }
+    location: {
+      path: 4
+      path: 1
+      path: 2
+      path: 3
+      path: 1
+      span: 43
+      span: 34
       span: 46
+    }
+    location: {
+      path: 4
+      path: 1
+      path: 2
+      path: 3
+      path: 3
+      span: 43
+      span: 49
+      span: 50
+    }
+    location: {
+      path: 4
+      path: 2
+      span: 48
       span: 0
-      span: 54
+      span: 56
       span: 1
       leading_comments: " Capabilities apply to the selected runtime and its options, not all handlers\n served by the same controller. Unset fields mean unsupported.\n"
     }
@@ -28563,7 +28628,7 @@ file: {
       path: 4
       path: 2
       path: 1
-      span: 46
+      span: 48
       span: 8
       span: 37
     }
@@ -28572,7 +28637,7 @@ file: {
       path: 2
       path: 2
       path: 0
-      span: 47
+      span: 49
       span: 2
       span: 22
     }
@@ -28582,7 +28647,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 47
+      span: 49
       span: 2
       span: 6
     }
@@ -28592,7 +28657,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 47
+      span: 49
       span: 7
       span: 17
     }
@@ -28602,7 +28667,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 47
+      span: 49
       span: 20
       span: 21
     }
@@ -28611,7 +28676,7 @@ file: {
       path: 2
       path: 2
       path: 1
-      span: 48
+      span: 50
       span: 2
       span: 19
     }
@@ -28621,7 +28686,7 @@ file: {
       path: 2
       path: 1
       path: 5
-      span: 48
+      span: 50
       span: 2
       span: 6
     }
@@ -28631,7 +28696,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 48
+      span: 50
       span: 7
       span: 14
     }
@@ -28641,7 +28706,7 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 48
+      span: 50
       span: 17
       span: 18
     }
@@ -28650,7 +28715,7 @@ file: {
       path: 2
       path: 2
       path: 2
-      span: 49
+      span: 51
       span: 2
       span: 34
     }
@@ -28660,7 +28725,7 @@ file: {
       path: 2
       path: 2
       path: 5
-      span: 49
+      span: 51
       span: 2
       span: 6
     }
@@ -28670,7 +28735,7 @@ file: {
       path: 2
       path: 2
       path: 1
-      span: 49
+      span: 51
       span: 7
       span: 29
     }
@@ -28680,7 +28745,7 @@ file: {
       path: 2
       path: 2
       path: 3
-      span: 49
+      span: 51
       span: 32
       span: 33
     }
@@ -28689,7 +28754,7 @@ file: {
       path: 2
       path: 2
       path: 3
-      span: 50
+      span: 52
       span: 2
       span: 27
     }
@@ -28699,7 +28764,7 @@ file: {
       path: 2
       path: 3
       path: 5
-      span: 50
+      span: 52
       span: 2
       span: 6
     }
@@ -28709,7 +28774,7 @@ file: {
       path: 2
       path: 3
       path: 1
-      span: 50
+      span: 52
       span: 7
       span: 22
     }
@@ -28719,7 +28784,7 @@ file: {
       path: 2
       path: 3
       path: 3
-      span: 50
+      span: 52
       span: 25
       span: 26
     }
@@ -28728,7 +28793,7 @@ file: {
       path: 2
       path: 2
       path: 4
-      span: 51
+      span: 53
       span: 2
       span: 26
     }
@@ -28738,7 +28803,7 @@ file: {
       path: 2
       path: 4
       path: 5
-      span: 51
+      span: 53
       span: 2
       span: 6
     }
@@ -28748,7 +28813,7 @@ file: {
       path: 2
       path: 4
       path: 1
-      span: 51
+      span: 53
       span: 7
       span: 21
     }
@@ -28758,7 +28823,7 @@ file: {
       path: 2
       path: 4
       path: 3
-      span: 51
+      span: 53
       span: 24
       span: 25
     }
@@ -28767,7 +28832,7 @@ file: {
       path: 2
       path: 2
       path: 5
-      span: 53
+      span: 55
       span: 2
       span: 40
       leading_comments: " Checkpoint bulk writes, scratch and error logs stay on caller-owned storage.\n"
@@ -28778,7 +28843,7 @@ file: {
       path: 2
       path: 5
       path: 5
-      span: 53
+      span: 55
       span: 2
       span: 6
     }
@@ -28788,7 +28853,7 @@ file: {
       path: 2
       path: 5
       path: 1
-      span: 53
+      span: 55
       span: 7
       span: 35
     }
@@ -28798,16 +28863,16 @@ file: {
       path: 2
       path: 5
       path: 3
-      span: 53
+      span: 55
       span: 38
       span: 39
     }
     location: {
       path: 4
       path: 3
-      span: 58
+      span: 60
       span: 0
-      span: 83
+      span: 85
       span: 1
       leading_comments: " Sandbox represents a sandbox metadata object that keeps all info required by controller to\n work with a particular instance.\n"
     }
@@ -28815,7 +28880,7 @@ file: {
       path: 4
       path: 3
       path: 1
-      span: 58
+      span: 60
       span: 8
       span: 15
     }
@@ -28824,7 +28889,7 @@ file: {
       path: 3
       path: 2
       path: 0
-      span: 60
+      span: 62
       span: 2
       span: 24
       leading_comments: " SandboxID is a unique instance identifier within namespace\n"
@@ -28835,7 +28900,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 60
+      span: 62
       span: 2
       span: 8
     }
@@ -28845,7 +28910,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 60
+      span: 62
       span: 9
       span: 19
     }
@@ -28855,7 +28920,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 60
+      span: 62
       span: 22
       span: 23
     }
@@ -28864,9 +28929,9 @@ file: {
       path: 3
       path: 3
       path: 0
-      span: 61
+      span: 63
       span: 2
-      span: 67
+      span: 69
       span: 3
     }
     location: {
@@ -28875,7 +28940,7 @@ file: {
       path: 3
       path: 0
       path: 1
-      span: 61
+      span: 63
       span: 10
       span: 17
     }
@@ -28886,7 +28951,7 @@ file: {
       path: 0
       path: 2
       path: 0
-      span: 63
+      span: 65
       span: 4
       span: 20
       leading_comments: " Name is the name of the runtime.\n"
@@ -28899,7 +28964,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 63
+      span: 65
       span: 4
       span: 10
     }
@@ -28911,7 +28976,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 63
+      span: 65
       span: 11
       span: 15
     }
@@ -28923,7 +28988,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 63
+      span: 65
       span: 18
       span: 19
     }
@@ -28934,7 +28999,7 @@ file: {
       path: 0
       path: 2
       path: 1
-      span: 66
+      span: 68
       span: 4
       span: 36
       leading_comments: " Options specify additional runtime initialization options for the shim (this data will be available in StartShim).\n Typically this data expected to be runtime shim implementation specific.\n"
@@ -28947,7 +29012,7 @@ file: {
       path: 2
       path: 1
       path: 6
-      span: 66
+      span: 68
       span: 4
       span: 23
     }
@@ -28959,7 +29024,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 66
+      span: 68
       span: 24
       span: 31
     }
@@ -28971,7 +29036,7 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 66
+      span: 68
       span: 34
       span: 35
     }
@@ -28980,7 +29045,7 @@ file: {
       path: 3
       path: 2
       path: 1
-      span: 69
+      span: 71
       span: 2
       span: 22
       leading_comments: " Runtime specifies which runtime to use for executing this container.\n"
@@ -28991,7 +29056,7 @@ file: {
       path: 2
       path: 1
       path: 6
-      span: 69
+      span: 71
       span: 2
       span: 9
     }
@@ -29001,7 +29066,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 69
+      span: 71
       span: 10
       span: 17
     }
@@ -29011,7 +29076,7 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 69
+      span: 71
       span: 20
       span: 21
     }
@@ -29020,7 +29085,7 @@ file: {
       path: 3
       path: 2
       path: 2
-      span: 72
+      span: 74
       span: 2
       span: 31
       leading_comments: " Spec is sandbox configuration (kin of OCI runtime spec), spec's data will be written to a config.json file in the\n bundle directory (similary to OCI spec).\n"
@@ -29031,7 +29096,7 @@ file: {
       path: 2
       path: 2
       path: 6
-      span: 72
+      span: 74
       span: 2
       span: 21
     }
@@ -29041,7 +29106,7 @@ file: {
       path: 2
       path: 2
       path: 1
-      span: 72
+      span: 74
       span: 22
       span: 26
     }
@@ -29051,7 +29116,7 @@ file: {
       path: 2
       path: 2
       path: 3
-      span: 72
+      span: 74
       span: 29
       span: 30
     }
@@ -29060,7 +29125,7 @@ file: {
       path: 3
       path: 2
       path: 3
-      span: 74
+      span: 76
       span: 2
       span: 33
       leading_comments: " Labels provides an area to include arbitrary data on containers.\n"
@@ -29071,7 +29136,7 @@ file: {
       path: 2
       path: 3
       path: 6
-      span: 74
+      span: 76
       span: 2
       span: 21
     }
@@ -29081,7 +29146,7 @@ file: {
       path: 2
       path: 3
       path: 1
-      span: 74
+      span: 76
       span: 22
       span: 28
     }
@@ -29091,7 +29156,7 @@ file: {
       path: 2
       path: 3
       path: 3
-      span: 74
+      span: 76
       span: 31
       span: 32
     }
@@ -29100,7 +29165,7 @@ file: {
       path: 3
       path: 2
       path: 4
-      span: 76
+      span: 78
       span: 2
       span: 43
       leading_comments: " CreatedAt is the time the container was first created.\n"
@@ -29111,7 +29176,7 @@ file: {
       path: 2
       path: 4
       path: 6
-      span: 76
+      span: 78
       span: 2
       span: 27
     }
@@ -29121,7 +29186,7 @@ file: {
       path: 2
       path: 4
       path: 1
-      span: 76
+      span: 78
       span: 28
       span: 38
     }
@@ -29131,7 +29196,7 @@ file: {
       path: 2
       path: 4
       path: 3
-      span: 76
+      span: 78
       span: 41
       span: 42
     }
@@ -29140,7 +29205,7 @@ file: {
       path: 3
       path: 2
       path: 5
-      span: 78
+      span: 80
       span: 2
       span: 43
       leading_comments: " UpdatedAt is the last time the container was mutated.\n"
@@ -29151,7 +29216,7 @@ file: {
       path: 2
       path: 5
       path: 6
-      span: 78
+      span: 80
       span: 2
       span: 27
     }
@@ -29161,7 +29226,7 @@ file: {
       path: 2
       path: 5
       path: 1
-      span: 78
+      span: 80
       span: 28
       span: 38
     }
@@ -29171,7 +29236,7 @@ file: {
       path: 2
       path: 5
       path: 3
-      span: 78
+      span: 80
       span: 41
       span: 42
     }
@@ -29180,7 +29245,7 @@ file: {
       path: 3
       path: 2
       path: 6
-      span: 80
+      span: 82
       span: 2
       span: 50
       leading_comments: " Extensions allow clients to provide optional blobs that can be handled by runtime.\n"
@@ -29191,7 +29256,7 @@ file: {
       path: 2
       path: 6
       path: 6
-      span: 80
+      span: 82
       span: 2
       span: 34
     }
@@ -29201,7 +29266,7 @@ file: {
       path: 2
       path: 6
       path: 1
-      span: 80
+      span: 82
       span: 35
       span: 45
     }
@@ -29211,7 +29276,7 @@ file: {
       path: 2
       path: 6
       path: 3
-      span: 80
+      span: 82
       span: 48
       span: 49
     }
@@ -29220,7 +29285,7 @@ file: {
       path: 3
       path: 2
       path: 7
-      span: 82
+      span: 84
       span: 2
       span: 24
       leading_comments: " Sandboxer is the name of the sandbox controller who manages the sandbox.\n"
@@ -29231,7 +29296,7 @@ file: {
       path: 2
       path: 7
       path: 5
-      span: 82
+      span: 84
       span: 2
       span: 8
     }
@@ -29241,7 +29306,7 @@ file: {
       path: 2
       path: 7
       path: 1
-      span: 82
+      span: 84
       span: 9
       span: 18
     }
@@ -29251,16 +29316,16 @@ file: {
       path: 2
       path: 7
       path: 3
-      span: 82
+      span: 84
       span: 21
       span: 23
     }
     location: {
       path: 4
       path: 4
-      span: 86
+      span: 88
       span: 0
-      span: 93
+      span: 95
       span: 1
       leading_comments: " CheckpointSandboxContainer selects a container to include in a checkpoint.\n"
     }
@@ -29268,7 +29333,7 @@ file: {
       path: 4
       path: 4
       path: 1
-      span: 86
+      span: 88
       span: 8
       span: 34
     }
@@ -29277,7 +29342,7 @@ file: {
       path: 4
       path: 2
       path: 0
-      span: 89
+      span: 91
       span: 2
       span: 16
       leading_comments: " ID is the ID of the container in the sandbox. It selects the container\n to checkpoint. IDs are not kept across checkpoint and restore.\n"
@@ -29288,7 +29353,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 89
+      span: 91
       span: 2
       span: 8
     }
@@ -29298,7 +29363,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 89
+      span: 91
       span: 9
       span: 11
     }
@@ -29308,7 +29373,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 89
+      span: 91
       span: 14
       span: 15
     }
@@ -29317,7 +29382,7 @@ file: {
       path: 4
       path: 2
       path: 1
-      span: 92
+      span: 94
       span: 2
       span: 18
       leading_comments: " Name is the stable name of the container. The checkpoint records it,\n and RestoreSandboxContainer.name must match it on restore.\n"
@@ -29328,7 +29393,7 @@ file: {
       path: 2
       path: 1
       path: 5
-      span: 92
+      span: 94
       span: 2
       span: 8
     }
@@ -29338,7 +29403,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 92
+      span: 94
       span: 9
       span: 13
     }
@@ -29348,16 +29413,16 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 92
+      span: 94
       span: 16
       span: 17
     }
     location: {
       path: 4
       path: 5
-      span: 97
+      span: 99
       span: 0
-      span: 106
+      span: 108
       span: 1
       leading_comments: " RestoreSandboxContainer maps a container in a checkpoint to a container\n in the restored sandbox.\n"
     }
@@ -29365,7 +29430,7 @@ file: {
       path: 4
       path: 5
       path: 1
-      span: 97
+      span: 99
       span: 8
       span: 31
     }
@@ -29374,7 +29439,7 @@ file: {
       path: 5
       path: 2
       path: 0
-      span: 100
+      span: 102
       span: 2
       span: 16
       leading_comments: " ID is the ID of the container in the restored sandbox. It can be\n different from the ID at checkpoint time.\n"
@@ -29385,7 +29450,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 100
+      span: 102
       span: 2
       span: 8
     }
@@ -29395,7 +29460,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 100
+      span: 102
       span: 9
       span: 11
     }
@@ -29405,7 +29470,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 100
+      span: 102
       span: 14
       span: 15
     }
@@ -29414,7 +29479,7 @@ file: {
       path: 5
       path: 2
       path: 1
-      span: 103
+      span: 105
       span: 2
       span: 18
       leading_comments: " Name is the stable name of the container. It must match the name of a\n container in the checkpoint, which is how the container is matched.\n"
@@ -29425,7 +29490,7 @@ file: {
       path: 2
       path: 1
       path: 5
-      span: 103
+      span: 105
       span: 2
       span: 8
     }
@@ -29435,7 +29500,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 103
+      span: 105
       span: 9
       span: 13
     }
@@ -29445,7 +29510,7 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 103
+      span: 105
       span: 16
       span: 17
     }
@@ -29454,7 +29519,7 @@ file: {
       path: 5
       path: 2
       path: 2
-      span: 105
+      span: 107
       span: 2
       span: 31
       leading_comments: " Spec is the OCI runtime spec of the container in the restored sandbox.\n"
@@ -29465,7 +29530,7 @@ file: {
       path: 2
       path: 2
       path: 6
-      span: 105
+      span: 107
       span: 2
       span: 21
     }
@@ -29475,7 +29540,7 @@ file: {
       path: 2
       path: 2
       path: 1
-      span: 105
+      span: 107
       span: 22
       span: 26
     }
@@ -29485,16 +29550,16 @@ file: {
       path: 2
       path: 2
       path: 3
-      span: 105
+      span: 107
       span: 29
       span: 30
     }
     location: {
       path: 4
       path: 6
-      span: 110
+      span: 112
       span: 0
-      span: 118
+      span: 120
       span: 1
       leading_comments: " PodCheckpointMetadata transports CRI-owned data through the sandbox\n checkpoint extension. Container IDs match the selection in the request.\n"
     }
@@ -29502,7 +29567,7 @@ file: {
       path: 4
       path: 6
       path: 1
-      span: 110
+      span: 112
       span: 8
       span: 29
     }
@@ -29511,7 +29576,7 @@ file: {
       path: 6
       path: 2
       path: 0
-      span: 111
+      span: 113
       span: 2
       span: 26
     }
@@ -29521,7 +29586,7 @@ file: {
       path: 2
       path: 0
       path: 5
-      span: 111
+      span: 113
       span: 2
       span: 8
     }
@@ -29531,7 +29596,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 111
+      span: 113
       span: 9
       span: 21
     }
@@ -29541,7 +29606,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 111
+      span: 113
       span: 24
       span: 25
     }
@@ -29550,7 +29615,7 @@ file: {
       path: 6
       path: 2
       path: 1
-      span: 112
+      span: 114
       span: 2
       span: 41
     }
@@ -29560,7 +29625,7 @@ file: {
       path: 2
       path: 1
       path: 6
-      span: 112
+      span: 114
       span: 2
       span: 21
     }
@@ -29570,7 +29635,7 @@ file: {
       path: 2
       path: 1
       path: 1
-      span: 112
+      span: 114
       span: 22
       span: 36
     }
@@ -29580,7 +29645,7 @@ file: {
       path: 2
       path: 1
       path: 3
-      span: 112
+      span: 114
       span: 39
       span: 40
     }
@@ -29589,9 +29654,9 @@ file: {
       path: 6
       path: 3
       path: 0
-      span: 113
+      span: 115
       span: 2
-      span: 116
+      span: 118
       span: 3
     }
     location: {
@@ -29600,7 +29665,7 @@ file: {
       path: 3
       path: 0
       path: 1
-      span: 113
+      span: 115
       span: 10
       span: 19
     }
@@ -29611,7 +29676,7 @@ file: {
       path: 0
       path: 2
       path: 0
-      span: 114
+      span: 116
       span: 4
       span: 35
     }
@@ -29623,7 +29688,7 @@ file: {
       path: 2
       path: 0
       path: 6
-      span: 114
+      span: 116
       span: 4
       span: 23
     }
@@ -29635,7 +29700,7 @@ file: {
       path: 2
       path: 0
       path: 1
-      span: 114
+      span: 116
       span: 24
       span: 30
     }
@@ -29647,7 +29712,7 @@ file: {
       path: 2
       path: 0
       path: 3
-      span: 114
+      span: 116
       span: 33
       span: 34
     }
@@ -29658,52 +29723,52 @@ file: {
       path: 0
       path: 2
       path: 1
-      span: 115
-      span: 4
-      span: 35
-    }
-    location: {
-      path: 4
-      path: 6
-      path: 3
-      path: 0
-      path: 2
-      path: 1
-      path: 6
-      span: 115
-      span: 4
-      span: 23
-    }
-    location: {
-      path: 4
-      path: 6
-      path: 3
-      path: 0
-      path: 2
-      path: 1
-      path: 1
-      span: 115
-      span: 24
-      span: 30
-    }
-    location: {
-      path: 4
-      path: 6
-      path: 3
-      path: 0
-      path: 2
-      path: 1
-      path: 3
-      span: 115
-      span: 33
-      span: 34
-    }
-    location: {
-      path: 4
-      path: 6
-      path: 2
-      path: 2
       span: 117
+      span: 4
+      span: 35
+    }
+    location: {
+      path: 4
+      path: 6
+      path: 3
+      path: 0
+      path: 2
+      path: 1
+      path: 6
+      span: 117
+      span: 4
+      span: 23
+    }
+    location: {
+      path: 4
+      path: 6
+      path: 3
+      path: 0
+      path: 2
+      path: 1
+      path: 1
+      span: 117
+      span: 24
+      span: 30
+    }
+    location: {
+      path: 4
+      path: 6
+      path: 3
+      path: 0
+      path: 2
+      path: 1
+      path: 3
+      span: 117
+      span: 33
+      span: 34
+    }
+    location: {
+      path: 4
+      path: 6
+      path: 2
+      path: 2
+      span: 119
       span: 2
       span: 40
     }
@@ -29713,7 +29778,7 @@ file: {
       path: 2
       path: 2
       path: 6
-      span: 117
+      span: 119
       span: 2
       span: 24
     }
@@ -29723,7 +29788,7 @@ file: {
       path: 2
       path: 2
       path: 1
-      span: 117
+      span: 119
       span: 25
       span: 35
     }
@@ -29733,7 +29798,7 @@ file: {
       path: 2
       path: 2
       path: 3
-      span: 117
+      span: 119
       span: 38
       span: 39
     }

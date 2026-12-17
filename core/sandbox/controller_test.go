@@ -24,6 +24,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/anypb"
+
+	"github.com/containerd/containerd/v2/core/mount"
 )
 
 func TestWithRuntimePath(t *testing.T) {
@@ -60,6 +62,23 @@ func TestPrepareRestoreRetainsIndependentDestinationConfiguration(t *testing.T) 
 	require.Equal(t, "saved", string(wire.GetContainers()[0].GetConfig().GetValue()))
 	require.Equal(t, "changed", second.PrepareRestore.Options["mode"])
 	require.Equal(t, first.PrepareRestore.OperationID, PrepareRestoreFromProto(wire).OperationID)
+}
+
+func TestPrepareRestoreCarriesIndependentImageMounts(t *testing.T) {
+	mounts := []mount.Mount{{Type: "erofs", Source: "/snapshots/1/layer.erofs", Options: []string{"ro", "loop"}}}
+	options := PrepareRestoreOptions{OperationID: "restore-id", Containers: []PodRestoreContainer{
+		{Name: "app", ImageRef: "sha256:app", ImageMounts: mounts},
+		{Name: "sidecar", ImageRef: "sha256:sidecar"},
+	}}
+	var created CreateOptions
+	require.NoError(t, WithPrepareRestore(options)(&created))
+	mounts[0].Options[0] = "rw"
+
+	wire := created.PrepareRestore.ToProto()
+	require.Len(t, wire.GetContainers()[0].GetImageMounts(), 1)
+	require.Equal(t, []string{"ro", "loop"}, wire.GetContainers()[0].GetImageMounts()[0].GetOptions())
+	require.Empty(t, wire.GetContainers()[1].GetImageMounts())
+	require.Equal(t, created.PrepareRestore.Containers, PrepareRestoreFromProto(wire).Containers)
 }
 
 func TestPrepareRestoreRejectsAllocatedContainerIDs(t *testing.T) {
