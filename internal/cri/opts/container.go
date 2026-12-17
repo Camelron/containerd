@@ -27,6 +27,7 @@ import (
 	"github.com/containerd/errdefs"
 	"github.com/containerd/log"
 	"github.com/containerd/platforms"
+	"github.com/opencontainers/image-spec/identity"
 	imagespec "github.com/opencontainers/image-spec/specs-go/v1"
 	"golang.org/x/sync/semaphore"
 
@@ -56,6 +57,31 @@ func WithNewSnapshot(id string, i containerd.Image, appendSnapshotLabels bool, o
 		}
 		return nil
 	}
+}
+
+// NewImageView creates the read-only snapshot key of image i in snapshotter
+// and returns its mounts. Like WithNewSnapshot, it unpacks the image and
+// retries when the image is not unpacked in snapshotter. A lease on ctx
+// retains the view.
+func NewImageView(ctx context.Context, client *containerd.Client, key string, i containerd.Image, snapshotter string, appendSnapshotLabels bool) ([]mount.Mount, error) {
+	diffIDs, err := i.RootFS(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return newView(ctx, client.SnapshotService(snapshotter), key, identity.ChainID(diffIDs).String(), func(ctx context.Context) error {
+		return unpackImage(ctx, client, i, snapshotter, appendSnapshotLabels)
+	})
+}
+
+func newView(ctx context.Context, sn snapshots.Snapshotter, key, parent string, unpack func(context.Context) error) ([]mount.Mount, error) {
+	mounts, err := sn.View(ctx, key, parent)
+	if !errdefs.IsNotFound(err) {
+		return mounts, err
+	}
+	if err := unpack(ctx); err != nil {
+		return nil, fmt.Errorf("error unpacking image: %w", err)
+	}
+	return sn.View(ctx, key, parent)
 }
 
 func unpackImage(ctx context.Context, client *containerd.Client, i containerd.Image, snapshotter string, appendSnapshotLabels bool) error {

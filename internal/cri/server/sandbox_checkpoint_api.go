@@ -25,8 +25,10 @@ import (
 	"slices"
 
 	"github.com/containerd/containerd/v2/core/images"
+	"github.com/containerd/containerd/v2/core/leases"
 	"github.com/containerd/containerd/v2/core/sandbox"
 	criconfig "github.com/containerd/containerd/v2/internal/cri/config"
+	customopts "github.com/containerd/containerd/v2/internal/cri/opts"
 	"github.com/containerd/containerd/v2/internal/cri/server/podoperation"
 	containerstore "github.com/containerd/containerd/v2/internal/cri/store/container"
 	sandboxstore "github.com/containerd/containerd/v2/internal/cri/store/sandbox"
@@ -614,6 +616,42 @@ func (c *criService) resolveRestoreImages(r *runtime.RestorePodRequest, containe
 		containers[i].ImageRef = resolved.ID
 	}
 	return nil
+}
+
+// prepareRestoreImageMounts makes each pinned restore image available to a
+// native sandbox controller before it restores the sandbox. The image is
+// unpacked in the runtime snapshotter if needed, and a read-only view of it is
+// retained by the sandbox lease until the sandbox is removed. Later container
+// creation does not have to run before the controller can use the image.
+func (c *criService) prepareRestoreImageMounts(ctx context.Context, sandboxID string, ociRuntime criconfig.Runtime, prepare *sandbox.PrepareRestoreOptions) error {
+	snapshotter := c.RuntimeSnapshotter(ctx, ociRuntime)
+	ctx = leases.WithLease(ctx, sandboxID)
+	containers := slices.Clone(prepare.Containers)
+	for i := range containers {
+		container := &containers[i]
+		if container.ImageRef == "" {
+			return fmt.Errorf("restore container %q has no resolved image identity: %w", container.Name, errdefs.ErrFailedPrecondition)
+		}
+		image, err := c.GetImage(container.ImageRef)
+		if err != nil {
+			return fmt.Errorf("failed to get image %q of restore container %q: %w", container.ImageRef, container.Name, err)
+		}
+		containerdImage, err := c.toContainerdImage(ctx, image)
+		if err != nil {
+			return fmt.Errorf("failed to get image %q of restore container %q from containerd: %w", image.ID, container.Name, err)
+		}
+		mounts, err := customopts.NewImageView(ctx, c.client, restoreImageViewKey(sandboxID, i), containerdImage, snapshotter, !c.ImageService.Config().DisableSnapshotAnnotations)
+		if err != nil {
+			return fmt.Errorf("failed to prepare image %q of restore container %q in snapshotter %q: %w", image.ID, container.Name, snapshotter, err)
+		}
+		container.ImageMounts = mounts
+	}
+	prepare.Containers = containers
+	return nil
+}
+
+func restoreImageViewKey(sandboxID string, index int) string {
+	return fmt.Sprintf("%s-restore-image-%d", sandboxID, index)
 }
 
 func validateRestoreResult(containers []sandbox.PodRestoreContainer, result sandbox.PodRestoreResult) (map[string]string, error) {

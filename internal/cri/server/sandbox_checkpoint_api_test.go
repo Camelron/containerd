@@ -17,7 +17,9 @@
 package server
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	apitypes "github.com/containerd/containerd/api/types"
@@ -26,11 +28,22 @@ import (
 	"time"
 
 	containerd "github.com/containerd/containerd/v2/client"
+	"github.com/containerd/containerd/v2/core/content"
+	"github.com/containerd/containerd/v2/core/images"
+	"github.com/containerd/containerd/v2/core/leases"
+	"github.com/containerd/containerd/v2/core/mount"
 	"github.com/containerd/containerd/v2/core/sandbox"
+	"github.com/containerd/containerd/v2/core/snapshots"
+	criconfig "github.com/containerd/containerd/v2/internal/cri/config"
 	imagestore "github.com/containerd/containerd/v2/internal/cri/store/image"
 	"github.com/containerd/containerd/v2/pkg/namespaces"
+	"github.com/containerd/containerd/v2/plugins/content/local"
 	"github.com/containerd/errdefs"
+	"github.com/containerd/platforms"
 	"github.com/containerd/typeurl/v2"
+	"github.com/opencontainers/go-digest"
+	"github.com/opencontainers/image-spec/identity"
+	imagespec "github.com/opencontainers/image-spec/specs-go/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
@@ -375,6 +388,83 @@ func TestRestorePodResourcesRejectsChangedImageIdentity(t *testing.T) {
 	require.ErrorContains(t, err, "image identity changed")
 	assert.Nil(t, response)
 	assert.Equal(t, []string{"run:vm-runtime", "create:app", "remove:new-sandbox"}, operations.calls)
+}
+
+type restoreImageView struct{ key, parent, lease string }
+
+type restoreImageViewSnapshotter struct {
+	snapshots.Snapshotter
+	views []restoreImageView
+}
+
+func (s *restoreImageViewSnapshotter) View(ctx context.Context, key, parent string, _ ...snapshots.Opt) ([]mount.Mount, error) {
+	lease, _ := leases.FromContext(ctx)
+	s.views = append(s.views, restoreImageView{key: key, parent: parent, lease: lease})
+	return []mount.Mount{{Type: "erofs", Source: "/snapshots/" + parent + "/layer.erofs", Options: []string{"ro", "loop"}}}, nil
+}
+
+type restoreImageRecords struct {
+	images.Store
+	image images.Image
+}
+
+func (s restoreImageRecords) Get(_ context.Context, name string) (images.Image, error) {
+	if name != s.image.Name {
+		return images.Image{}, errdefs.ErrNotFound
+	}
+	return s.image, nil
+}
+
+type runtimeSnapshotterImageService struct{ fakeImageService }
+
+func (s *runtimeSnapshotterImageService) RuntimeSnapshotter(_ context.Context, ociRuntime criconfig.Runtime) string {
+	return ociRuntime.Snapshotter
+}
+
+func TestPrepareRestoreImageMountsRetainsViewsWithSandbox(t *testing.T) {
+	store, err := local.NewStore(t.TempDir())
+	require.NoError(t, err)
+	diffIDs := []digest.Digest{digest.FromString("layer-0"), digest.FromString("layer-1")}
+	config := writeRestoreImageBlob(t, store, imagespec.MediaTypeImageConfig, imagespec.Image{
+		Platform: platforms.DefaultSpec(), RootFS: imagespec.RootFS{Type: "layers", DiffIDs: diffIDs},
+	})
+	manifest := writeRestoreImageBlob(t, store, imagespec.MediaTypeImageManifest, imagespec.Manifest{MediaType: imagespec.MediaTypeImageManifest, Config: config})
+	snapshotter := &restoreImageViewSnapshotter{}
+	cli, err := containerd.New("", containerd.WithServices(
+		containerd.WithContentStore(store),
+		containerd.WithImageStore(restoreImageRecords{image: images.Image{Name: "example.com/app:1", Target: manifest}}),
+		containerd.WithSnapshotters(map[string]snapshots.Snapshotter{"erofs": snapshotter}),
+	))
+	require.NoError(t, err)
+	imageStore, err := imagestore.NewFakeStore([]imagestore.Image{{ID: config.Digest.String(), References: []string{"example.com/app:1"}}})
+	require.NoError(t, err)
+	c := newTestCRIService()
+	c.client = cli
+	c.ImageService = &runtimeSnapshotterImageService{fakeImageService{imageStore: imageStore}}
+	ociRuntime := criconfig.Runtime{Snapshotter: "erofs"}
+
+	containers := []sandbox.PodRestoreContainer{{Name: "app", ImageRef: config.Digest.String()}}
+	prepare := sandbox.PrepareRestoreOptions{OperationID: "restore-id", Containers: containers}
+	require.NoError(t, c.prepareRestoreImageMounts(t.Context(), "sandbox-id", ociRuntime, &prepare))
+	chainID := identity.ChainID(diffIDs).String()
+	assert.Equal(t, []restoreImageView{{key: "sandbox-id-restore-image-0", parent: chainID, lease: "sandbox-id"}}, snapshotter.views)
+	assert.Equal(t, []mount.Mount{{Type: "erofs", Source: "/snapshots/" + chainID + "/layer.erofs", Options: []string{"ro", "loop"}}}, prepare.Containers[0].ImageMounts)
+	assert.Nil(t, containers[0].ImageMounts, "the caller's restore containers must not change")
+
+	// An image removed after restore resolution fails before any view is created.
+	snapshotter.views = nil
+	prepare.Containers = []sandbox.PodRestoreContainer{{Name: "app", ImageRef: digest.FromString("removed").String()}}
+	require.ErrorIs(t, c.prepareRestoreImageMounts(t.Context(), "sandbox-id", ociRuntime, &prepare), errdefs.ErrNotFound)
+	assert.Empty(t, snapshotter.views)
+}
+
+func writeRestoreImageBlob(t *testing.T, store content.Store, mediaType string, value any) imagespec.Descriptor {
+	t.Helper()
+	data, err := json.Marshal(value)
+	require.NoError(t, err)
+	desc := imagespec.Descriptor{MediaType: mediaType, Digest: digest.FromBytes(data), Size: int64(len(data))}
+	require.NoError(t, content.WriteBlob(t.Context(), store, desc.Digest.String(), bytes.NewReader(data), desc))
+	return desc
 }
 
 func TestRestorePodResourcesRollsBackRejectedOptions(t *testing.T) {

@@ -140,6 +140,17 @@ container and task creation use those IDs and supply the final OCI specs.
 The pause controller instead prepares task checkpoint images after container
 creation. The detailed restore sequence below describes this pause path.
 
+Before it creates a native sandbox for restore, CRI makes each pinned image's
+root filesystem available in the runtime handler's snapshotter. It unpacks the
+image there if the chain is missing, even when the image record already
+exists. It then creates a read-only view of the chain under the sandbox lease
+and passes the view's mounts as `image_mounts` for each container in the
+prepare-restore options. The runtime can therefore rebuild its disks before
+`CreateContainer` without resolving snapshot paths itself. The views are
+released when the sandbox is removed. They use the image chain without user
+namespace remapping, so runtimes can match them against the layer identities
+recorded at checkpoint time.
+
 ## Runtime backends
 
 The built-in `podsandbox` controller supports `io.containerd.runc.v2`.
@@ -587,6 +598,12 @@ IDs. The default summary prints only the new sandbox ID.
 - The source snapshotter is recorded in the checkpoint index, but the backend
   does not enforce destination snapshotter equality. That does not establish
   compatibility with every snapshotter combination.
+- After a native sandbox restore, `CreateContainer` still prepares each
+  container's writable snapshot. The restore view already holds the unpacked
+  image chain, so this does not unpack the image again. A runtime that
+  restored the root filesystem from `image_mounts` may not use that writable
+  snapshot. It costs what an empty active snapshot costs in the runtime
+  snapshotter.
 - Scheduling, checkpoint-data transport, access authorization and workload
   coordination belong to the caller. Matching runtime types and image identity
   checks alone do not guarantee cross-host or cross-kernel restore.

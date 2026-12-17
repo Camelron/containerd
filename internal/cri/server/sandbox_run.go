@@ -254,6 +254,15 @@ func (c *criService) runPodSandbox(ctx context.Context, r *runtime.RunPodSandbox
 		}
 	}()
 
+	// A native controller restores the sandbox before CRI creates its
+	// containers, so supply the restored container images now.
+	if native != nil && len(prepare) == 1 {
+		span.AddEvent("prepare restore image mounts")
+		if err := c.prepareRestoreImageMounts(ctx, id, ociRuntime, &prepare[0]); err != nil {
+			return nil, fmt.Errorf("failed to prepare restore images for sandbox %q: %w", id, err)
+		}
+	}
+
 	// XXX: What we really want here is to call controller.Platform() and then check
 	// platform.OS, but that is only populated after controller.Create() and that needs to be
 	// done later (uses sandbox.NSPath that we will set just _after_ this).
